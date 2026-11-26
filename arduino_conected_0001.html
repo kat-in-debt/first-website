@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Arduino Data</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 60px; }
+    input { padding: 6px; }
+    #value { font-size: 4rem; margin-top: 20px; }
+    #status { color: gray; }
+  </style>
+</head>
+<body>
+  <h1>Arduino Uno R4 WiFi</h1>
+  <label>Arduino IP: <input id="ip" placeholder="192.168.1.50"></label>
+  <div id="value">--</div>
+  <div id="status">waiting for IP</div>
+
+  <script>
+    async function update() {
+      const ip = document.getElementById('ip').value.trim();
+      if (!ip) return;
+      try {
+        const res = await fetch('http://' + ip + '/data');
+        const data = await res.json();
+        document.getElementById('value').textContent = data.sensor;
+        document.getElementById('status').textContent = 'connected';
+      } catch (e) {
+        document.getElementById('status').textContent = 'cannot reach Arduino';
+      }
+    }
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
